@@ -16,6 +16,10 @@ function isValidUrl(value: string | undefined): value is string {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname === "/api/discord/interactions") {
+    return NextResponse.next({ request });
+  }
+
   const isPublic = PUBLIC_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
