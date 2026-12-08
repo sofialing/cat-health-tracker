@@ -179,3 +179,139 @@ create policy "users manage own medication logs"
   on medication_logs for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- ============================================================
+-- Discord account linking
+-- ============================================================
+
+create table if not exists discord_account_links (
+  discord_user_id text primary key,
+  user_id uuid references auth.users(id) on delete cascade not null unique,
+  created_at timestamptz default now() not null
+);
+
+create table if not exists discord_link_codes (
+  token_hash text primary key check (token_hash ~ '^[0-9a-f]{64}$'),
+  user_id uuid references auth.users(id) on delete cascade not null,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz default now() not null
+);
+
+alter table discord_account_links enable row level security;
+alter table discord_link_codes enable row level security;
+
+create policy "users view own Discord link"
+  on discord_account_links for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+create policy "users remove own Discord link"
+  on discord_account_links for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+create policy "users create own Discord link codes"
+  on discord_link_codes for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "users remove own Discord link codes"
+  on discord_link_codes for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+create or replace function public.redeem_discord_link_code(
+  p_token_hash text,
+  p_discord_user_id text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  linked_user_id uuid;
+begin
+  if p_token_hash is null
+    or p_discord_user_id is null
+    or p_token_hash !~ '^[0-9a-f]{64}$'
+    or p_discord_user_id !~ '^[0-9]{17,20}$' then
+    raise exception 'Invalid Discord link code or user ID';
+  end if;
+
+  select user_id into linked_user_id
+  from discord_link_codes
+  where token_hash = p_token_hash
+    and used_at is null
+    and expires_at > now()
+  for update;
+
+  if linked_user_id is null then
+    raise exception 'Invalid or expired Discord link code';
+  end if;
+
+  if exists (
+    select 1 from discord_account_links
+    where user_id = linked_user_id
+      and discord_user_id <> p_discord_user_id
+  ) or exists (
+    select 1 from discord_account_links
+    where discord_user_id = p_discord_user_id
+      and user_id <> linked_user_id
+  ) then
+    raise exception 'Discord account or app account is already linked';
+  end if;
+
+  update discord_link_codes
+  set used_at = now()
+  where token_hash = p_token_hash;
+
+  insert into discord_account_links (discord_user_id, user_id)
+  values (p_discord_user_id, linked_user_id)
+  on conflict (discord_user_id) do nothing;
+
+  return linked_user_id;
+end;
+$$;
+
+revoke all on function public.redeem_discord_link_code(text, text) from public, anon, authenticated;
+grant execute on function public.redeem_discord_link_code(text, text) to service_role;
+
+-- Prevent Discord's automatic retries from creating duplicate health logs.
+create table if not exists discord_interaction_claims (
+  interaction_id text primary key,
+  created_at timestamptz default now() not null
+);
+
+alter table discord_interaction_claims enable row level security;
+
+create index if not exists discord_interaction_claims_created_at_idx
+  on discord_interaction_claims (created_at);
+
+create or replace function public.claim_discord_interaction(
+  p_interaction_id text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if p_interaction_id is null or p_interaction_id !~ '^[0-9]{17,20}$' then
+    raise exception 'Invalid Discord interaction ID';
+  end if;
+
+  delete from discord_interaction_claims
+  where created_at < now() - interval '7 days';
+
+  insert into discord_interaction_claims (interaction_id)
+  values (p_interaction_id)
+  on conflict (interaction_id) do nothing;
+
+  return found;
+end;
+$$;
+
+revoke all on function public.claim_discord_interaction(text) from public, anon, authenticated;
+grant execute on function public.claim_discord_interaction(text) to service_role;

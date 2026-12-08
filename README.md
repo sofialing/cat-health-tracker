@@ -51,6 +51,39 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 CLOUDINARY_CLOUD_NAME=your_cloudinary_name
 ```
 
+### Discord bot integration
+
+The app accepts Discord slash-command interactions at
+`/api/discord/interactions`. Configure the following server-side environment
+variables in addition to the Supabase variables above:
+
+```
+DISCORD_PUBLIC_KEY=your_discord_application_public_key
+DISCORD_APPLICATION_ID=your_discord_application_id
+DISCORD_BOT_TOKEN=your_discord_bot_token
+DISCORD_GUILD_ID=your_development_server_id
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+```
+
+Apply the Discord account-linking section in `supabase/schema.sql` to your
+Supabase project. The service-role key is used only by the signed interaction
+endpoint; never expose it with a `NEXT_PUBLIC_` prefix.
+
+Deploy the app to a public HTTPS URL on a host that supports Next.js `after`
+callbacks, and set that URL plus
+`/api/discord/interactions` as the Discord application's Interactions Endpoint
+URL. Then register the guild slash commands:
+
+```bash
+pnpm discord:register
+```
+
+Users generate a one-time, 15-minute link code from their profile and run
+`/account link code:<code>` in Discord. Commands use an English
+resource/subcommand structure: `/cats list`, `/cats info`, `/cats medications`,
+`/incidents log`, `/weight log`, and `/breathing log`. Health responses are
+private to the invoking Discord user.
+
 ### Development
 
 Run the development server:
@@ -68,6 +101,7 @@ pnpm dev      # Start development server
 pnpm build    # Build for production
 pnpm start    # Start production server
 pnpm lint     # Run ESLint
+pnpm test:discord # Run Discord signature verification tests
 ```
 
 ## Project Structure

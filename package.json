@@ -7,7 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "discord:register": "node scripts/register-discord-commands.mjs",
+    "test:discord": "node --test tests/discord-signature.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.0",

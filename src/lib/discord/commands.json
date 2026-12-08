@@ -1,0 +1,201 @@
+[
+  {
+    "name": "account",
+    "description": "Manage your app account connection",
+    "options": [
+      {
+        "name": "link",
+        "description": "Link this Discord account to your app account",
+        "type": 1,
+        "options": [
+          {
+            "name": "code",
+            "description": "One-time code from your app profile",
+            "type": 3,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "cats",
+    "description": "View cats on your linked account",
+    "options": [
+      {
+        "name": "list",
+        "description": "List your cats",
+        "type": 1
+      },
+      {
+        "name": "info",
+        "description": "Show a cat profile and latest weight",
+        "type": 1,
+        "options": [
+          {
+            "name": "cat",
+            "description": "Cat's name",
+            "type": 3,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "medications",
+        "description": "Show a cat's active medications and doses",
+        "type": 1,
+        "options": [
+          {
+            "name": "cat",
+            "description": "Cat's name",
+            "type": 3,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "incidents",
+    "description": "Manage health incidents",
+    "options": [
+      {
+        "name": "log",
+        "description": "Log a health incident",
+        "type": 1,
+        "options": [
+          {
+            "name": "cat",
+            "description": "Cat's name",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "type",
+            "description": "Incident type",
+            "type": 3,
+            "required": true,
+            "choices": [
+              { "name": "Vomiting", "value": "vomiting" },
+              { "name": "Symptom", "value": "symptom" },
+              { "name": "Illness", "value": "illness" },
+              { "name": "Cough", "value": "cough" }
+            ]
+          },
+          {
+            "name": "description",
+            "description": "Describe the incident",
+            "type": 3,
+            "required": true,
+            "max_length": 1000
+          },
+          {
+            "name": "severity",
+            "description": "Severity",
+            "type": 3,
+            "required": true,
+            "choices": [
+              { "name": "Low", "value": "low" },
+              { "name": "Medium", "value": "medium" },
+              { "name": "High", "value": "high" }
+            ]
+          },
+          {
+            "name": "date",
+            "description": "Date (YYYY-MM-DD; defaults to today)",
+            "type": 3,
+            "required": false,
+            "min_length": 10,
+            "max_length": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "weight",
+    "description": "Manage cat weight measurements",
+    "options": [
+      {
+        "name": "log",
+        "description": "Log a weight measurement",
+        "type": 1,
+        "options": [
+          {
+            "name": "cat",
+            "description": "Cat's name",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "weight",
+            "description": "Weight",
+            "type": 10,
+            "required": true,
+            "min_value": 0.01
+          },
+          {
+            "name": "unit",
+            "description": "Weight unit",
+            "type": 3,
+            "required": true,
+            "choices": [
+              { "name": "kg", "value": "kg" },
+              { "name": "lbs", "value": "lbs" }
+            ]
+          },
+          {
+            "name": "date",
+            "description": "Date (YYYY-MM-DD; defaults to today)",
+            "type": 3,
+            "required": false,
+            "min_length": 10,
+            "max_length": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "breathing",
+    "description": "Manage breathing measurements",
+    "options": [
+      {
+        "name": "log",
+        "description": "Log a breathing rate measurement",
+        "type": 1,
+        "options": [
+          {
+            "name": "cat",
+            "description": "Cat's name",
+            "type": 3,
+            "required": true
+          },
+          {
+            "name": "rate",
+            "description": "Breaths per minute",
+            "type": 4,
+            "required": true,
+            "min_value": 1,
+            "max_value": 1000
+          },
+          {
+            "name": "date",
+            "description": "Date (YYYY-MM-DD; defaults to today)",
+            "type": 3,
+            "required": false,
+            "min_length": 10,
+            "max_length": 10
+          },
+          {
+            "name": "notes",
+            "description": "Optional note",
+            "type": 3,
+            "required": false,
+            "max_length": 1000
+          }
+        ]
+      }
+    ]
+  }
+]

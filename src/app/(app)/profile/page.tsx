@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { LogOut, User, Cat } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { PageShell } from "@/components/layout/PageShell";
+import { DiscordLink } from "@/components/profile/DiscordLink";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -27,6 +28,8 @@ export default function ProfilePage() {
             <p className="text-sm text-muted-foreground flex items-center gap-1">Cat parent <Cat className="size-3.5" /></p>
           </div>
         </div>
+
+        <DiscordLink />
 
         <div className="rounded-2xl border overflow-hidden">
           <button
