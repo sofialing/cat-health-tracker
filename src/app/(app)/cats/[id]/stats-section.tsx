@@ -3,7 +3,7 @@ import { getWeightLogs } from "@/lib/actions/weight";
 import { getIncidents } from "@/lib/actions/incidents";
 import { getMedications } from "@/lib/actions/medications";
 import { getBreathingLogs } from "@/lib/actions/breathing";
-import { formatDate, formatWeight } from "@/lib/utils";
+import { formatDate, formatWeight, getMedicationStatus } from "@/lib/utils";
 
 const BREATHING_NORMAL_MIN = 20;
 const BREATHING_NORMAL_MAX = 30;
@@ -28,7 +28,7 @@ export async function StatsSection({ catId }: { catId: string }) {
     : null;
 
   const activeMedications = medications.filter(
-    (m) => !m.endDate || new Date(m.endDate) >= now
+    (medication) => getMedicationStatus(medication) === "active"
   );
 
   const recentIncidentCount = incidents.filter(

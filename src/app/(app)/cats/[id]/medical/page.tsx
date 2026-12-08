@@ -9,6 +9,7 @@ import { MedicalRecordCard } from "@/components/health/MedicalRecordCard";
 import { MedicationForm } from "@/components/health/MedicationForm";
 import { MedicationCard } from "@/components/health/MedicationCard";
 import { Stethoscope, Syringe, Pill, HeartPulse } from "lucide-react";
+import { getMedicationStatus } from "@/lib/utils";
 import {
   MedicationListSkeleton,
   VaccinationSectionSkeleton,
@@ -16,7 +17,6 @@ import {
 
 async function MedicationsSection({ catId }: { catId: string }) {
   const medications = await getMedications(catId);
-  const now = new Date();
 
   return (
     <section className="space-y-3">
@@ -32,13 +32,14 @@ async function MedicationsSection({ catId }: { catId: string }) {
         </p>
       )}
       {medications.map((med) => {
-        const isActive = !med.endDate || new Date(med.endDate) >= now;
+        const status = getMedicationStatus(med);
         return (
           <MedicationCard
             key={med.id}
             catId={catId}
             medication={med}
-            isActive={isActive}
+            isActive={status === "active"}
+            isUpcoming={status === "upcoming"}
           />
         );
       })}

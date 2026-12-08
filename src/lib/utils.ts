@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { CatAge } from "@/types";
+import type { CatAge, MedicationLog } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -30,6 +30,15 @@ export function formatDate(dateString: string): string {
     month: "short",
     day: "numeric",
   });
+}
+
+export function getMedicationStatus(
+  medication: Pick<MedicationLog, "startDate" | "endDate">,
+  today = new Date().toISOString().slice(0, 10)
+): "upcoming" | "active" | "completed" {
+  if (medication.startDate > today) return "upcoming";
+  if (medication.endDate && medication.endDate < today) return "completed";
+  return "active";
 }
 
 export function formatWeight(weight: number, unit: "kg" | "lbs"): string {

@@ -221,7 +221,10 @@ async function executeCommand(
       return `${cat.name} has no active medications on record.`;
     }
     return `**Active medications for ${cat.name}:**\n${medications
-      .map((medication) => `• ${medication.name}: ${medication.dose}`)
+      .map(
+        (medication) =>
+          `• ${medication.name}: ${medication.dose} (Start: ${medication.start_date}; End: ${medication.end_date ?? "ongoing"})`
+      )
       .join("\n")}`;
   }
 
