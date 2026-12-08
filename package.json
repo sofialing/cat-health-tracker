@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "discord:register": "node scripts/register-discord-commands.mjs",
+    "discord:register": "node --env-file-if-exists=.env.local scripts/register-discord-commands.mjs",
     "test:discord": "node --test tests/discord-signature.test.mjs"
   },
   "dependencies": {

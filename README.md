@@ -72,7 +72,9 @@ endpoint; never expose it with a `NEXT_PUBLIC_` prefix.
 Deploy the app to a public HTTPS URL on a host that supports Next.js `after`
 callbacks, and set that URL plus
 `/api/discord/interactions` as the Discord application's Interactions Endpoint
-URL. Then register the guild slash commands:
+URL. Add `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, and
+`DISCORD_GUILD_ID` to `.env.local` for local command registration. Then
+register the guild slash commands:
 
 ```bash
 pnpm discord:register
