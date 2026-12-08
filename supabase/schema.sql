@@ -186,9 +186,12 @@ create policy "users manage own medication logs"
 
 create table if not exists discord_account_links (
   discord_user_id text primary key,
-  user_id uuid references auth.users(id) on delete cascade not null unique,
+  user_id uuid references auth.users(id) on delete cascade not null,
   created_at timestamptz default now() not null
 );
+
+alter table discord_account_links
+  drop constraint if exists discord_account_links_user_id_key;
 
 create table if not exists discord_link_codes (
   token_hash text primary key check (token_hash ~ '^[0-9a-f]{64}$'),
@@ -232,6 +235,7 @@ set search_path = public, pg_temp
 as $$
 declare
   linked_user_id uuid;
+  existing_user_id uuid;
 begin
   if p_token_hash is null
     or p_discord_user_id is null
@@ -251,18 +255,6 @@ begin
     raise exception 'Invalid or expired Discord link code';
   end if;
 
-  if exists (
-    select 1 from discord_account_links
-    where user_id = linked_user_id
-      and discord_user_id <> p_discord_user_id
-  ) or exists (
-    select 1 from discord_account_links
-    where discord_user_id = p_discord_user_id
-      and user_id <> linked_user_id
-  ) then
-    raise exception 'Discord account or app account is already linked';
-  end if;
-
   update discord_link_codes
   set used_at = now()
   where token_hash = p_token_hash;
@@ -270,6 +262,14 @@ begin
   insert into discord_account_links (discord_user_id, user_id)
   values (p_discord_user_id, linked_user_id)
   on conflict (discord_user_id) do nothing;
+
+  select user_id into existing_user_id
+  from discord_account_links
+  where discord_user_id = p_discord_user_id;
+
+  if existing_user_id <> linked_user_id then
+    raise exception 'Discord account is already linked to another app account';
+  end if;
 
   return linked_user_id;
 end;

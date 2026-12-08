@@ -9,14 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function DiscordLink() {
-  const [linked, setLinked] = useState<boolean | null>(null);
+  const [linkedCount, setLinkedCount] = useState<number | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     getDiscordLinkStatus()
-      .then(setLinked)
+      .then(setLinkedCount)
       .catch(() => setError("Discord-kopplingen kunde inte läsas."));
   }, []);
 
@@ -38,10 +38,10 @@ export function DiscordLink() {
     setError("");
     try {
       await unlinkDiscordAccount();
-      setLinked(false);
+      setLinkedCount(0);
       setCode("");
     } catch {
-      setError("Discord-kontot kunde inte kopplas från. Försök igen.");
+      setError("Discord-kontona kunde inte kopplas från. Försök igen.");
     } finally {
       setBusy(false);
     }
@@ -57,29 +57,39 @@ export function DiscordLink() {
         </p>
       </div>
 
-      {linked === null ? (
+      {linkedCount === null ? (
         <p className="text-sm text-muted-foreground">Kontrollerar koppling…</p>
-      ) : linked ? (
+      ) : linkedCount > 0 ? (
         <div className="space-y-3">
-          <p className="text-sm">Ett Discord-konto är kopplat.</p>
+          <p className="text-sm">
+            {linkedCount} Discord-konto{linkedCount === 1 ? "" : "n"}{" "}
+            {linkedCount === 1 ? "är kopplat." : "är kopplade."}
+          </p>
           <Button
             type="button"
             variant="outline"
             disabled={busy}
             onClick={unlink}
           >
-            Koppla från Discord
+            Koppla från alla Discord-konton
           </Button>
         </div>
-      ) : (
+      ) : null}
+
+      {linkedCount !== null && (
         <div className="space-y-3">
           <Button type="button" disabled={busy} onClick={generateCode}>
-            {busy ? "Skapar kod…" : "Skapa engångskod"}
+            {busy
+              ? "Skapar kod…"
+              : linkedCount > 0
+                ? "Länka ytterligare Discord-konto"
+                : "Skapa engångskod"}
           </Button>
           {code && (
             <div className="rounded-lg bg-muted p-3">
               <p className="text-sm">
-                Kör <code>/link</code> i Discord och ange koden inom 15 minuter:
+                Kör <code>/account link</code> från Discord-kontot som ska
+                länkas och ange koden inom 15 minuter:
               </p>
               <p className="mt-2 font-mono text-lg font-semibold tracking-wider">
                 {code}

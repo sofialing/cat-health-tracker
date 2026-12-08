@@ -66,8 +66,11 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 ```
 
 Apply the Discord account-linking section in `supabase/schema.sql` to your
-Supabase project. The service-role key is used only by the signed interaction
-endpoint; never expose it with a `NEXT_PUBLIC_` prefix.
+Supabase project. To allow multiple Discord accounts to use the same app
+account, also apply
+`supabase/migrations/20261208171500_allow_multiple_discord_accounts.sql`.
+The service-role key is used only by the signed interaction endpoint; never
+expose it with a `NEXT_PUBLIC_` prefix.
 
 Deploy the app to a public HTTPS URL on a host that supports Next.js `after`
 callbacks, and set that URL plus
@@ -80,8 +83,9 @@ register the guild slash commands:
 pnpm discord:register
 ```
 
-Users generate a one-time, 15-minute link code from their profile and run
-`/account link code:<code>` in Discord. Commands use an English
+Generate a separate one-time, 15-minute link code from the app profile for
+each Discord account, then run `/account link code:<code>` from each account.
+Commands use an English
 resource/subcommand structure: `/cats list`, `/cats info`, `/cats medications`,
 `/incidents log`, `/weight log`, and `/breathing log`. Health responses are
 private to the invoking Discord user.
